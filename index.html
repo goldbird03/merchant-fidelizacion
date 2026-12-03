@@ -477,6 +477,7 @@ body[data-aud=cliente] .m-only,body[data-aud=comercio] .c-only{display:none!impo
 body[data-aud=cliente] .pcard[data-for=cliente],body[data-aud=comercio] .pcard[data-for=comercio]{border-color:var(--em);box-shadow:0 0 40px -18px var(--em-glow)}
 #explorar h2,#faq h2{max-width:none}
 .pr .ck{margin-bottom:1.4rem}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap}.sechead h2{margin:0}.sechead .btn{flex:none}@media(max-width:560px){.sechead .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body class="em lp" data-aud="cliente">
@@ -514,7 +515,7 @@ body[data-aud=cliente] .pcard[data-for=cliente],body[data-aud=comercio] .pcard[d
 <section id="explorar">
   <div class="wrap">
     <div class="c-only">
-      <h2>Elige tu pr&oacute;xima experiencia</h2>
+      <div class="sechead"><h2>Elige tu pr&oacute;xima experiencia</h2><a class="btn btn-p" href="shop.html" data-nav="shop">Ver tienda de cupones <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       <div class="tabs" id="ctabs" role="tablist" aria-label="Filtrar por categor&iacute;a"><button type="button" role="tab" data-cat="Todos" aria-selected="true" class="on">Todos</button><button type="button" role="tab" data-cat="Gastronom&#xED;a" aria-selected="false" class="">Gastronom&#xED;a</button><button type="button" role="tab" data-cat="Spa &amp; Belleza" aria-selected="false" class="">Spa &amp; Belleza</button><button type="button" role="tab" data-cat="Fitness" aria-selected="false" class="">Fitness</button><button type="button" role="tab" data-cat="Entretenimiento" aria-selected="false" class="">Entretenimiento</button></div>
       <p class="sr" id="cstat" role="status" aria-live="polite"></p>
       <div class="cgrid" id="cgrid">
@@ -553,7 +554,7 @@ body[data-aud=cliente] .pcard[data-for=cliente],body[data-aud=comercio] .pcard[d
 </div>
     </div>
     <div class="m-only">
-      <h2>Un rubro para cada negocio</h2>
+      <div class="sechead"><h2>Un rubro para cada negocio</h2><a class="btn btn-p" href="panel.html" data-nav="panel">Ver demo del panel de comercio <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       <div class="cats">
 <div class="card cat rv"><svg class="i ci" aria-hidden="true"><use href="#i-fork"/></svg><h3>Restaurantes y Caf&#xE9;s</h3><span class="st ok">Disponible</span></div>
 <div class="card cat rv"><svg class="i ci" aria-hidden="true"><use href="#i-heart"/></svg><h3>Spa y Belleza</h3><span class="st ok">Disponible</span></div>
@@ -643,10 +644,11 @@ EM.chime=function(big){if(!EM.S.snd)return;try{EM.ensureAudio();if(!ac)return;(b
 EM.buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ---------- reglas (fuente \u00fanica) ---------- */
-EM.R={CARD:10,RATE:[.5,.7,1],CAP:.4,MINPCT:.1}; /* RATE: saldo por consumo seg\u00fan nivel (Bronce, Plata, Oro). Bronce/Plata quedan bloqueados hasta completar 10 consumos; Oro es disponible al instante */
+EM.R={PCT:.01,MIN:50,REL:[10,5,1],CAP:.4,MINPCT:.1}; /* 1% de cashback en montos mayores a S/ 50, en tokens (1 token = S/ 1). Se libera al saldo disponible al juntar REL[nivel] tokens: Bronce 10, Plata 5, Oro 1 (autom\u00e1tico) */
 EM.r2=n=>Math.round(n*100)/100;
-EM.reward=t=>EM.r2(EM.R.CARD*EM.R.RATE[Math.min(t,1)]);
-EM.blocked=w=>{const t=EM.tierOf(w.life);return t===2?0:EM.r2(w.visits*EM.R.RATE[t])};
+EM.cashback=a=>a>EM.R.MIN?EM.r2(a*EM.R.PCT):0;
+EM.reward=t=>EM.R.REL[Math.min(t,2)];
+EM.blocked=w=>EM.r2(w.lock||0);
 EM.TIERS=['Bronce','Plata','Oro'];
 EM.tierOf=v=>v>=30?2:v>=10?1:0;
 
@@ -687,23 +689,20 @@ EM.seedDemo=function(phone){Object.assign(S,{user:{name:'Carlos',phone,code:EM.n
 
 EM.createAccount=function(d){Object.assign(S,{auth:true,user:Object.assign({},d,{code:EM.newCode(),createdAt:Date.now()}),disp:0,lock:0,visits:0,life:0,coupons:[],log:[]});EM.acceptTerms();EM.save();return S.user};
 
-/* visita registrada por un comercio (w = billetera con visits/life/lock/disp) */
-EM.applyVisit=function(w,log){
-  const R=EM.R,ev=[],t0=EM.tierOf(w.life),rate=R.RATE[t0];w.life++;
-  if(t0===2){w.disp=EM.r2(w.disp+rate);log&&EM.logAdd('in',rate,'Cashback Oro al instante');ev.push({k:'oro',a:rate,m:`+${money(rate)} disponibles al instante (Oro)`});return ev}
-  w.visits++;ev.push({k:'abono',a:rate,m:`+${money(rate)} bloqueados`});
-  if(w.visits>=R.CARD){const rew=EM.reward(t0);w.disp=EM.r2(w.disp+rew);w.lock=0;w.visits=0;log&&EM.logAdd('in',rew,'Tarjeta completa: saldo liberado');
-    ev.push({k:'tarjeta',a:rew,m:`\u00a1Tarjeta completa! Liberaste ${money(rew)}`})}
+/* consumo o cup\u00f3n registrado por un comercio (w = billetera; amount = monto en S/) */
+EM.applyVisit=function(w,log,amount){
+  const R=EM.R,ev=[],t0=EM.tierOf(w.life),cb=EM.cashback(+amount||0);w.life++;
+  if(cb>0){w.lock=EM.r2((w.lock||0)+cb);ev.push({k:'abono',a:cb,m:`+${money(cb)} de cashback`})}
   const t1=EM.tierOf(w.life);
-  if(t1>t0){if(t1===2&&w.visits>0){const p=EM.r2(w.visits*rate);w.disp=EM.r2(w.disp+p);w.visits=0;log&&EM.logAdd('in',p,'Saldo liberado al llegar a Oro');ev.push({k:'lvl',a:0,m:`Liberaste ${money(p)} bloqueados`})}
-    ev.push({k:'lvl',a:0,m:'Subiste a nivel '+EM.TIERS[t1]})}
-  w.lock=EM.blocked(w);return ev};
+  if(t1>t0)ev.push({k:'lvl',a:0,m:'Subiste a nivel '+EM.TIERS[t1]});
+  if((w.lock||0)>=R.REL[t1]){const rel=Math.floor(w.lock+1e-9);w.disp=EM.r2(w.disp+rel);w.lock=EM.r2(w.lock-rel);log&&EM.logAdd('in',rel,'Cashback liberado a tu saldo');ev.push({k:'tarjeta',a:rel,m:`\u00a1Liberaste ${money(rel)} a tu saldo disponible!`})}
+  w.visits=0;return ev};
 
 /* ---------- t\u00e9rminos y condiciones (borrador: requiere revisi\u00f3n legal) ---------- */
 EM.TERMS_V='1.0';
 EM.TERMS=[
  ['1. Qu\u00e9 es tu billetera principal','La billetera principal de expandeMoney es un saldo prepago en soles (S/) que se usa \u00fanicamente dentro de la red de comercios aliados de la plataforma. [RAZ\u00d3N SOCIAL] con RUC [RUC] es la entidad responsable del servicio.'],
- ['2. C\u00f3mo se fondea','Tu saldo disponible se compone de: (a) recargas directas que t\u00fa realizas con los medios de pago habilitados, y (b) saldo liberado por tu tarjeta de fidelidad (cashback y premios por nivel). El saldo por liberar de cada nivel pasa a tu saldo disponible al alcanzar los tokens requeridos.'],
+ ['2. C\u00f3mo se fondea','Tu saldo disponible se compone de: (a) recargas directas que t\u00fa realizas con los medios de pago habilitados, y (b) saldo liberado por tu programa de tokens (cashback y premios por nivel). El saldo por liberar de cada nivel pasa a tu saldo disponible al alcanzar los tokens requeridos.'],
  ['3. El saldo NO es retirable','El saldo de tu billetera no puede retirarse ni transferirse a una cuenta bancaria, billetera digital, tarjeta ni entregarse en efectivo. Tampoco puede transferirse a otros usuarios. Solo puede usarse para comprar cupones o pagar directamente en los comercios aliados.'],
  ['4. D\u00f3nde y c\u00f3mo se usa','Puedes usar tu saldo disponible en cualquier comercio aliado de dos formas: (a) canjeando un cup\u00f3n con descuento y pagando el resto en el local, o (b) con compra directa, pagando el total con tu saldo. Los cupones y compras son personales y se validan mediante tu c\u00f3digo QR.'],
  ['5. Recargas','La recarga m\u00ednima es de S/ 10 y la m\u00e1xima de S/ [M\u00c1XIMO] por operaci\u00f3n. Una vez acreditada, la recarga pasa a ser saldo de consumo y queda sujeta a la regla de no retiro del punto 3. [CONDICIONES DE COMISIONES, SI APLICAN].'],
