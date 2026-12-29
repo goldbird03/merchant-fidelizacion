@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Benefipay: cobros con QR y CIP y payouts para empresas en Perú.">
+<title>Benefipay: cobros con QR y CIP y payouts en Perú</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth}
+@media screen and (prefers-reduced-motion:no-preference){
+article,section ol[style*="flex-wrap"]>li,details{transition:transform .25s ease,box-shadow .25s ease}
+article:hover,section ol[style*="flex-wrap"]>li:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(14,31,26,.16)}
+a,button{transition:transform .15s ease,filter .15s ease,background-color .2s ease}
+button:hover,a[href="#contacto"]:hover{filter:brightness(1.1);transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+.bp-dot{animation:bpPulse 1.8s ease-in-out infinite}
+.bp-pop{animation:bpPop .45s ease-out}
+@supports (animation-timeline:view()){
+section~section>div{animation:bpUp linear both;animation-timeline:view();animation-range:entry 0% entry 30%}
+.bp-progress{animation:bpGrow linear both;animation-timeline:scroll(root)}
+}
+}
+@keyframes bpPulse{50%{opacity:.3}}
+@keyframes bpPop{from{opacity:0;transform:scale(.92)}}
+@keyframes bpUp{from{opacity:0;transform:translateY(32px)}}
+@keyframes bpGrow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section{scroll-margin-top:88px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2f8f6e;outline-offset:3px}
+@media (max-width:820px){.bp-nav{display:none!important}}
+a{color:#0b6b4f}a:hover{color:#084d39}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-0.02em}
+p{margin:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:17px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Activa JavaScript para ver esta página.</noscript>
+<template id="tpl">
+<div style="font-family: Inter, sans-serif; color: #0e1f1a; background: #f5f7f3; line-height: 1.55">
+
+<header style="position: sticky; top: 0; z-index: 10; background: #0e1f1a; color: #ffffff; padding: 12px 24px; border-bottom: 1px solid #2a4038">
+<div class="bp-progress" aria-hidden="true" style="position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: {{accent}}; transform-origin: left; transform: scaleX(0)"></div>
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">benefi<span style="color: {{accent}}">pay</span></div>
+<nav class="bp-nav" aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px">
+<a href="#payin" style="color: #ffffff; text-decoration: none; padding: 10px 0">PayIn</a>
+<a href="#payout" style="color: #ffffff; text-decoration: none; padding: 10px 0">Payout</a>
+<a href="#club" style="color: #ffffff; text-decoration: none; padding: 10px 0">Club</a>
+<a href="#developers" style="color: #ffffff; text-decoration: none; padding: 10px 0">Desarrolladores</a>
+<a href="#tarifas" style="color: #ffffff; text-decoration: none; padding: 10px 0">Tarifas</a>
+<a href="#como-pagar" style="color: #ffffff; text-decoration: none; padding: 10px 0">Cómo pagar</a>
+<a href="#faq" style="color: #ffffff; text-decoration: none; padding: 10px 0">Preguntas</a>
+</nav>
+<a href="#contacto" style="background: {{accent}}; color: #0e1f1a; text-decoration: none; font-weight: 600; padding: 11px 20px; border-radius: 8px">Hablar con ventas</a>
+</div>
+</header>
+
+<section style="position: relative; overflow: hidden; background: #0e1f1a; color: #ffffff; padding: 64px 24px 88px">
+<canvas ref="{{ pixels }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+<div style="position: relative; max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px">
+<div style="color: {{accent}}; font-weight: 600; font-size: 14px">Pasarela de pagos para empresas en Perú</div>
+<h1 style="font-size: clamp(36px, 5vw, 60px); line-height: 1.08">Cobra con QR o CIP. Paga a quien quieras. Todo en un solo lugar.</h1>
+<p style="font-size: 18px; color: #c6d5cf; max-width: 520px">Benefipay recauda y dispersa tu dinero en soles, con una sola integración y la conciliación a la vista.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#contacto" style="background: {{accent}}; color: #0e1f1a; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 8px">Solicitar demo</a>
+<a href="#developers" style="border: 1px solid #7f968d; color: #ffffff; text-decoration: none; font-weight: 600; padding: 13px 24px; border-radius: 8px">Ver la API</a>
+</div>
+</div>
+
+<div style="flex: 1 1 300px; max-width: 420px; background: #ffffff; color: #0e1f1a; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #4c5f58"><span style="display: flex; align-items: center; gap: 8px"><span class="bp-dot" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #0b6b4f"></span>Checkout de ejemplo</span><span>Orden #0001</span></div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">S/ 150.00</div>
+<ol aria-label="Pasos del pago" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 13px; font-weight: 600">
+<li style="border-top: 4px solid #0b6b4f; padding-top: 6px">1. Elige</li>
+<li style="border-top: 4px solid #0b6b4f; padding-top: 6px">2. Paga</li>
+<li style="border-top: 4px solid {{ doneBar }}; padding-top: 6px; color: {{ doneText }}">3. Listo</li>
+</ol>
+<sc-if value="{{ paid }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="bp-pop" style="display: flex; flex-direction: column; gap: 14px; min-height: 296px; justify-content: center">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: #0b6b4f">Pago confirmado</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dbe3de; padding-bottom: 10px"><span style="color: #4c5f58">Orden</span><strong>ORD-0001</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dbe3de; padding-bottom: 10px"><span style="color: #4c5f58">Medio</span><strong>{{ methodName }}</strong></div>
+<div style="font-size: 14px; color: #4c5f58">Simulación: no se mueve dinero.</div>
+<button type="button" onClick="{{ reset }}" style="min-height: 44px; border-radius: 8px; border: 2px solid #0b6b4f; background: #ffffff; color: #0b6b4f; font: 600 15px Inter, sans-serif; cursor: pointer">Probar otra vez</button>
+</div>
+</sc-if>
+<sc-if value="{{ unpaid }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{ pickQr }}" aria-pressed="{{ isQr }}" style="min-height: 44px; border-radius: 8px; border: 2px solid #0b6b4f; background: {{ qrBg }}; color: {{ qrFg }}; font: 600 15px Inter, sans-serif; cursor: pointer">Pagar con QR</button>
+<button type="button" onClick="{{ pickCip }}" aria-pressed="{{ isCip }}" style="min-height: 44px; border-radius: 8px; border: 2px solid #0b6b4f; background: {{ cipBg }}; color: {{ cipFg }}; font: 600 15px Inter, sans-serif; cursor: pointer">Pagar con CIP</button>
+</div>
+<sc-if value="{{ isQr }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 232px">
+<svg width="170" height="170" viewBox="0 0 17 17" role="img" aria-label="Código QR ilustrativo"><path fill="#0e1f1a" d="M0 0h5v5H0zM12 0h5v5h-5zM0 12h5v5H0zM6 1h2v1H6zM9 0h1v3H9zM7 4h3v1H7zM6 6h1v2H6zM8 7h2v2H8zM11 6h3v1h-3zM15 7h2v2h-2zM0 7h2v1H0zM3 8h2v2H3zM12 9h2v2h-2zM6 10h3v1H6zM10 12h2v2h-2zM7 13h2v3H7zM13 13h1v3h-1zM15 12h2v2h-2zM11 16h2v1h-2zM15 16h2v1h-2z"></path><path fill="#ffffff" d="M1 1h3v3H1zM13 1h3v3h-3zM1 13h3v3H1z"></path><path fill="#0e1f1a" d="M2 2h1v1H2zM14 2h1v1h-1zM2 14h1v1H2z"></path></svg>
+<p style="font-size: 14px; color: #4c5f58; text-align: center">Escanea desde tu billetera o app bancaria</p>
+</div>
+</sc-if>
+<sc-if value="{{ isCip }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 232px; text-align: center">
+<div style="font-size: 14px; color: #4c5f58">Tu código de pago</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; border: 2px dashed #0b6b4f; border-radius: 12px; padding: 16px">0000 1234 5678</div>
+<p style="font-size: 14px; color: #4c5f58">Págalo en banca móvil, agentes o bodegas afiliadas antes de que venza.</p>
+</div>
+</sc-if>
+<button type="button" onClick="{{ pay }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #0e1f1a; color: #ffffff; font: 600 16px Inter, sans-serif; cursor: pointer">Simular pago</button>
+</div>
+</sc-if>
+</div>
+</div>
+</section>
+
+<section aria-label="Canales de pago" style="background: #ffffff; border-bottom: 1px solid #dbe3de; padding: 28px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="font-weight: 600">Tus clientes pagan como prefieran</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px">
+<li style="border: 1px solid #c9d4ce; border-radius: 20px; padding: 8px 16px">Billeteras digitales</li>
+<li style="border: 1px solid #c9d4ce; border-radius: 20px; padding: 8px 16px">Apps bancarias</li>
+<li style="border: 1px solid #c9d4ce; border-radius: 20px; padding: 8px 16px">Banca por internet</li>
+<li style="border: 1px solid #c9d4ce; border-radius: 20px; padding: 8px 16px">Agentes</li>
+<li style="border: 1px solid #c9d4ce; border-radius: 20px; padding: 8px 16px">Bodegas</li>
+</ul>
+</div>
+</section>
+
+<section style="padding: 88px 24px 0">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Elige según tu operación</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 320px; background: #e8efe9; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="font-size: 24px">Soy un comercio</h3>
+<p style="color: #4c5f58">Quiero cobrar en mi tienda, web o redes y ver cada venta identificada.</p>
+<a href="#payin" style="align-self: flex-start; font-weight: 600; padding: 10px 0">Ver cobros con QR y CIP</a>
+</div>
+<div style="flex: 1 1 320px; background: #e8efe9; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="font-size: 24px">Soy una plataforma o marketplace</h3>
+<p style="color: #4c5f58">Necesito integrar cobros por API y repartir pagos a muchos destinatarios.</p>
+<a href="#developers" style="align-self: flex-start; font-weight: 600; padding: 10px 0">Ver API y payouts</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="payin" style="padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Tres servicios, una sola operación</h2>
+<p style="font-size: 17px; color: #4c5f58">Dos formas de cobrar y una de pagar, pensadas para cómo se mueve el dinero en Perú.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<article style="flex: 1 1 300px; background: #ffffff; border: 1px solid #dbe3de; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; font-weight: 600; color: #0b6b4f">PayIn · Cobro inmediato</div>
+<h3 style="font-size: 26px">QR</h3>
+<p style="color: #4c5f58">Tu cliente escanea y paga desde su celular. Recibes la confirmación en tu sistema.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+<li>QR dinámico con monto y referencia</li>
+<li>Para tienda física, web y delivery</li>
+<li>Aviso automático por webhook</li>
+</ul>
+<a href="#contacto" onClick="{{ wantQr }}" style="margin-top: auto; font-weight: 600; padding: 10px 0">Quiero cobrar con QR</a>
+</article>
+<article style="flex: 1 1 300px; background: #ffffff; border: 1px solid #dbe3de; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; font-weight: 600; color: #0b6b4f">PayIn · Sin tarjeta</div>
+<h3 style="font-size: 26px">CIP</h3>
+<p style="color: #4c5f58">Generas un código y tu cliente paga cuando le acomode, en digital o en efectivo.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+<li>Código único por cada orden</li>
+<li>Fecha de vencimiento configurable</li>
+<li>Envío por WhatsApp o correo</li>
+</ul>
+<a href="#contacto" onClick="{{ wantCip }}" style="margin-top: auto; font-weight: 600; padding: 10px 0">Quiero cobrar con CIP</a>
+</article>
+<article style="flex: 1 1 300px; background: #0e1f1a; color: #ffffff; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; font-weight: 600; color: {{accent}}">Payout · Dispersión</div>
+<h3 style="font-size: 26px">Payout</h3>
+<p style="color: #c6d5cf">Envía pagos individuales o masivos a cuentas de tus proveedores, vendedores o clientes.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+<li>Por API o carga de archivo</li>
+<li>Estado de cada abono en línea</li>
+<li>Aprobación antes de enviar</li>
+</ul>
+<a href="#contacto" onClick="{{ wantPayout }}" style="margin-top: auto; font-weight: 600; padding: 10px 0; color: {{accent}}">Quiero hacer payouts</a>
+</article>
+</div>
+</div>
+</section>
+
+<section style="background: #e8efe9; padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Cómo funciona</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; padding: 0 24px; border-radius: 22px; border: 2px solid #0e1f1a; background: {{ t.bg }}; color: {{ t.fg }}; font: 600 15px Inter, sans-serif; cursor: pointer">{{ t.label }}</button>
+</sc-for>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<li style="flex: 1 1 280px; background: #ffffff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 600">{{ s.n }}</div>
+<h3 style="font-size: 20px">{{ s.title }}</h3>
+<p style="color: #4c5f58">{{ s.text }}</p>
+</li>
+</sc-for>
+</ol>
+</div>
+</section>
+
+<section style="padding: 88px 24px 0">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">El ciclo completo de tu dinero</h2>
+<p style="font-size: 17px; color: #4c5f58">Benefipay conecta tu sistema con los canales de pago para cobrar, conciliar y dispersar.</p>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px">
+<li style="flex: 1 1 280px; background: #0e1f1a; color: #ffffff; border-radius: 16px; padding: 28px"><div style="font-size: 13px; font-weight: 600; color: {{accent}}">1 · Entra</div><h3 style="font-size: 24px; margin: 8px 0">Cobra</h3><p style="color: #c6d5cf">QR y CIP generados desde tu web, tu ERP o el panel.</p></li>
+<li style="flex: 1 1 280px; background: #ffffff; border: 2px solid #0e1f1a; border-radius: 16px; padding: 28px"><div style="font-size: 13px; font-weight: 600; color: #0b6b4f">2 · Se ordena</div><h3 style="font-size: 24px; margin: 8px 0">Concilia</h3><p style="color: #4c5f58">Cada pago se cruza con su orden y llega a tu sistema.</p></li>
+<li style="flex: 1 1 280px; background: {{accent}}; border-radius: 16px; padding: 28px"><div style="font-size: 13px; font-weight: 600">3 · Sale</div><h3 style="font-size: 24px; margin: 8px 0">Dispersa</h3><p>Pagas a proveedores, vendedores o clientes en lote o por API.</p></li>
+</ol>
+</div>
+</section>
+
+<section id="club" style="margin-top: 88px; background: #0e1f1a; color: #ffffff; padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 14px; font-weight: 600; color: {{accent}}">Benefipay Club · Fidelización</div>
+<h2 style="font-size: clamp(32px, 4.5vw, 52px); line-height: 1.1">Cada pago <span style="color: {{accent}}">te acerca.</span></h2>
+<p style="font-size: 17px; color: #c6d5cf; max-width: 520px">Cuando tu cliente paga con QR o CIP, suma un sello sin pasos extra. Tú eliges el premio y él tiene un motivo para volver.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; background: #1d332c; border-radius: 30px; padding: 6px">
+<button type="button" onClick="{{ asClient }}" aria-pressed="{{ isClient }}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: {{ clientBg }}; color: {{ clientFg }}; font: 600 15px Inter, sans-serif; cursor: pointer">Soy cliente</button>
+<button type="button" onClick="{{ asMerchant }}" aria-pressed="{{ isMerchant }}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: {{ merchantBg }}; color: {{ merchantFg }}; font: 600 15px Inter, sans-serif; cursor: pointer">Soy comercio</button>
+</div>
+<div role="status" style="border: 1px solid #3a554b; border-radius: 16px; padding: 18px 22px; max-width: 520px">{{ clubHint }}</div>
+<button type="button" onClick="{{ resetCard }}" style="align-self: flex-start; min-height: 44px; border: 0; background: transparent; color: #c6d5cf; text-decoration: underline; font: 500 15px Inter, sans-serif; cursor: pointer; padding: 0">Reiniciar tarjeta de muestra</button>
+</div>
+<div style="flex: 0 1 340px; margin: 0 auto; box-sizing: border-box; background: #050c0a; border-radius: 40px; padding: 12px">
+<div style="background: #f5f7f3; color: #0e1f1a; border-radius: 30px; padding: 24px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 520px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><strong>benefipay club</strong><span style="color: #4c5f58">Datos de ejemplo</span></div>
+<sc-if value="{{ isClient }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h3 style="font-size: 30px; line-height: 1.1">{{ cardTitle }}</h3>
+<div style="background: #0e1f1a; color: #ffffff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ stamps }}" as="k" hint-placeholder-count="6">
+<div style="aspect-ratio: 1; border-radius: 50%; border: 2px dashed {{ k.line }}; background: {{ k.fill }}; box-sizing: border-box"></div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{ count }} de 6 pagos</span><span>{{ remaining }}</span></div>
+</div>
+<div style="background: #e8efe9; border-radius: 16px; padding: 14px 16px"><div style="font-size: 13px; color: #4c5f58">Próximo premio</div><strong>Un café de la casa</strong></div>
+<div style="background: #ffffff; border: 1px solid #dbe3de; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 14px">
+<svg width="84" height="84" viewBox="0 0 17 17" role="img" aria-label="Código QR ilustrativo"><path fill="#0e1f1a" d="M0 0h5v5H0zM12 0h5v5h-5zM0 12h5v5H0zM6 1h2v1H6zM9 0h1v3H9zM6 6h1v2H6zM8 7h2v2H8zM11 6h3v1h-3zM0 7h2v1H0zM12 9h2v2h-2zM6 10h3v1H6zM10 12h2v2h-2zM7 13h2v3H7zM15 12h2v2h-2zM15 16h2v1h-2z"></path><path fill="#ffffff" d="M1 1h3v3H1zM13 1h3v3h-3zM1 13h3v3H1z"></path><path fill="#0e1f1a" d="M2 2h1v1H2zM14 2h1v1h-1zM2 14h1v1H2z"></path></svg>
+<div style="font-size: 14px"><div style="color: #4c5f58">Tu código personal</div><strong>Muéstralo al visitar</strong></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isMerchant }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h3 style="font-size: 28px; line-height: 1.1">Caja</h3>
+<div style="background: #ffffff; border: 1px solid #dbe3de; border-radius: 16px; padding: 16px"><div style="font-size: 13px; color: #4c5f58">Cliente de ejemplo</div><strong>Camila · {{ count }} de 6 pagos</strong></div>
+<div style="background: #e8efe9; border-radius: 16px; padding: 16px"><div style="font-size: 13px; color: #4c5f58">Cobro</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">S/ 12.00</div></div>
+<button type="button" onClick="{{ stampCard }}" style="min-height: 52px; border: 0; border-radius: 12px; background: #0b6b4f; color: #ffffff; font: 600 16px Inter, sans-serif; cursor: pointer">{{ stampLabel }}</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</section>
+
+<section id="payout" style="padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Sabes dónde está cada sol</h2>
+<p style="font-size: 17px; color: #4c5f58">Un panel para ver cobros y pagos juntos, sin cruzar extractos a mano.</p>
+<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 18px">Conciliación por referencia</h3><p style="color: #4c5f58">Cada cobro llega identificado con su orden.</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 18px">Lotes con control</h3><p style="color: #4c5f58">Uno prepara el pago masivo y otro lo aprueba.</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 18px">Reportes descargables</h3><p style="color: #4c5f58">Listos para tu área contable.</p></div>
+</div>
+<div style="flex: 1.3 1 320px; min-width: 0; background: #ffffff; border: 1px solid #dbe3de; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><h3 style="font-size: 18px">Movimientos</h3><span style="font-size: 13px; color: #4c5f58">Datos de ejemplo</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div style="flex: 1 1 130px; background: #f5f7f3; border-radius: 10px; padding: 12px"><div style="font-size: 13px; color: #4c5f58">Cobrado</div><strong style="font-size: 18px">S/ 150.00</strong></div>
+<div style="flex: 1 1 130px; background: #f5f7f3; border-radius: 10px; padding: 12px"><div style="font-size: 13px; color: #4c5f58">Por cobrar</div><strong style="font-size: 18px">S/ 320.00</strong></div>
+<div style="flex: 1 1 130px; background: #f5f7f3; border-radius: 10px; padding: 12px"><div style="font-size: 13px; color: #4c5f58">Por aprobar</div><strong style="font-size: 18px">S/ 4,800.00</strong></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ filters }}" as="x" hint-placeholder-count="3">
+<button type="button" onClick="{{ x.pick }}" aria-pressed="{{ x.on }}" style="min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #0e1f1a; background: {{ x.bg }}; color: {{ x.fg }}; font: 600 14px Inter, sans-serif; cursor: pointer">{{ x.label }}</button>
+</sc-for>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; font-size: 14px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 0; border-top: 1px solid #dbe3de"><span><strong>{{ r.type }}</strong> · {{ r.ref }}</span><span style="display: flex; gap: 16px"><span>{{ r.amount }}</span><span style="font-weight: 600; color: {{ r.color }}; min-width: 90px">{{ r.status }}</span></span></li>
+</sc-for>
+</ul>
+</div>
+</div>
+</section>
+
+<section style="background: #0e1f1a; color: #ffffff; padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Hecha para tu rubro</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 240px; border-top: 2px solid {{accent}}; padding-top: 20px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px">E-commerce</h3><p style="color: #c6d5cf">Ofrece QR y CIP a quien no usa tarjeta.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid {{accent}}; padding-top: 20px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px">Créditos y cobranzas</h3><p style="color: #c6d5cf">Desembolsa préstamos y cobra cuotas.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid {{accent}}; padding-top: 20px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px">Educación y servicios</h3><p style="color: #c6d5cf">Cobra pensiones y mensualidades con código.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid {{accent}}; padding-top: 20px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 20px">Marketplaces</h3><p style="color: #c6d5cf">Cobra una vez y dispersa a tus vendedores.</p></div>
+</div>
+</div>
+</section>
+
+<section id="developers" style="padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Una API para cobrar y pagar</h2>
+<p style="font-size: 17px; color: #4c5f58">Crea una orden, muestra el QR o el CIP y escucha el webhook. Tu equipo prueba en sandbox antes de salir a producción.</p>
+<a href="#contacto" style="align-self: flex-start; font-weight: 600; padding: 10px 0">Pedir acceso al sandbox</a>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; background: #0e1f1a; color: #e3ede8; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ apiTabs }}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7f968d; background: {{ a.bg }}; color: {{ a.fg }}; font: 600 14px Inter, sans-serif; cursor: pointer">{{ a.label }}</button>
+</sc-for>
+</div>
+<pre style="margin: 0; min-height: 200px; overflow-x: auto; font: 14px/1.7 ui-monospace, Menlo, monospace">{{ code }}</pre>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; color: {{accent}}"><span>Ejemplo ilustrativo</span><button type="button" onClick="{{ copy }}" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #7f968d; background: transparent; color: #ffffff; font: 600 14px Inter, sans-serif; cursor: pointer">{{ copyLabel }}</button></div>
+</div>
+</div>
+</section>
+
+<section id="tarifas" style="background: #e8efe9; padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px"><h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Tarifas claras, por operación</h2><p style="color: #4c5f58">Precios por confirmar. No incluyen IGV.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 280px; background: #ffffff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 18px">QR</h3><div style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">[ % ]</div><p style="color: #4c5f58">por cobro exitoso</p></div>
+<div style="flex: 1 1 280px; background: #ffffff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 18px">CIP</h3><div style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">[ % o S/ ]</div><p style="color: #4c5f58">por código pagado</p></div>
+<div style="flex: 1 1 280px; background: #ffffff; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 18px">Payout</h3><div style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700">[ S/ ]</div><p style="color: #4c5f58">por abono enviado</p></div>
+</div>
+</div>
+</section>
+
+<section style="padding: 88px 24px 0">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Por qué Benefipay</h2>
+<a href="#contacto" style="align-self: flex-start; font-weight: 600; padding: 10px 0">Conversemos sobre tu operación</a>
+</div>
+<div style="flex: 2 1 320px; display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 240px; border-top: 2px solid #0b6b4f; padding-top: 16px"><h3 style="font-size: 18px">Panel fácil de usar</h3><p style="color: #4c5f58">Cobros y pagos en una misma vista.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid #0b6b4f; padding-top: 16px"><h3 style="font-size: 18px">Soporte cercano</h3><p style="color: #4c5f58">Acompañamiento en la integración y la operación.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid #0b6b4f; padding-top: 16px"><h3 style="font-size: 18px">Accesos por rol</h3><p style="color: #4c5f58">Cada usuario ve y aprueba solo lo que le toca.</p></div>
+<div style="flex: 1 1 240px; border-top: 2px solid #0b6b4f; padding-top: 16px"><h3 style="font-size: 18px">Control de tu API</h3><p style="color: #4c5f58">Gestiona claves y webhooks desde el panel.</p></div>
+</div>
+</div>
+</section>
+
+<section id="como-pagar" style="padding: 88px 24px 0">
+<div style="max-width: 1120px; margin: 0 auto; background: #e8efe9; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="font-size: 28px">¿Te enviaron un código o un QR?</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 280px"><h3 style="font-size: 18px">Con código CIP</h3><p style="color: #4c5f58">Entra a tu banca móvil o acércate a un agente, indica el código y confirma el monto.</p></div>
+<div style="flex: 1 1 280px"><h3 style="font-size: 18px">Con QR</h3><p style="color: #4c5f58">Abre tu billetera o app bancaria, escanea, revisa el nombre y el monto, y paga.</p></div>
+</div>
+</div>
+</section>
+
+<section id="faq" style="padding: 88px 24px">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Preguntas frecuentes</h2>
+<details style="border-bottom: 1px solid #c9d4ce; padding: 12px 0"><summary>¿Qué es un CIP?</summary><p style="color: #4c5f58; padding-top: 8px">Es un código de identificación de pago. Tu cliente lo usa para pagar su orden en un canal disponible antes de que venza.</p></details>
+<details style="border-bottom: 1px solid #c9d4ce; padding: 12px 0"><summary>¿Necesito una tienda virtual para cobrar?</summary><p style="color: #4c5f58; padding-top: 8px">No. Puedes generar un QR o un código desde el panel y compartirlo con tu cliente.</p></details>
+<details style="border-bottom: 1px solid #c9d4ce; padding: 12px 0"><summary>¿Cuánto demora un payout?</summary><p style="color: #4c5f58; padding-top: 8px">[Completar con los plazos reales por banco y horario.]</p></details>
+<details style="border-bottom: 1px solid #c9d4ce; padding: 12px 0"><summary>¿Qué necesito para afiliarme?</summary><p style="color: #4c5f58; padding-top: 8px">[Completar con los requisitos: RUC, representante legal y cuenta de la empresa.]</p></details>
+</div>
+</section>
+
+<section id="contacto" style="background: #0e1f1a; color: #ffffff; padding: 88px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15">Empieza a cobrar con Benefipay</h2>
+<p style="font-size: 17px; color: #c6d5cf">Cuéntanos qué necesitas y te mostramos cómo funcionaría en tu negocio.</p>
+</div>
+<form onSubmit="{{ send }}" style="flex: 1 1 320px; background: #ffffff; color: #0e1f1a; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Nombre<input type="text" required="{{ true }}" autocomplete="name" style="min-height: 44px; border: 1px solid #7f968d; border-radius: 8px; padding: 0 12px; font: 16px Inter, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Empresa<input type="text" required="{{ true }}" autocomplete="organization" style="min-height: 44px; border: 1px solid #7f968d; border-radius: 8px; padding: 0 12px; font: 16px Inter, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Correo de trabajo<input required="{{ true }}" type="email" autocomplete="email" style="min-height: 44px; border: 1px solid #7f968d; border-radius: 8px; padding: 0 12px; font: 16px Inter, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">¿Qué te interesa?<select value="{{ interest }}" onChange="{{ setInterest }}" style="min-height: 44px; border: 1px solid #7f968d; border-radius: 8px; padding: 0 12px; font: 16px Inter, sans-serif; background: #ffffff"><option value="qr">Cobrar con QR</option><option value="cip">Cobrar con CIP</option><option value="out">Hacer payouts</option><option value="club">Fidelizar clientes</option><option value="all">Todo</option></select></label>
+<button type="submit" style="min-height: 48px; border: 0; border-radius: 8px; background: #0b6b4f; color: #ffffff; font: 600 16px Inter, sans-serif; cursor: pointer">Solicitar demo</button>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><p role="status" style="font-size: 14px; color: #7a5200">Vista de diseño: el formulario todavía no envía datos.</p></sc-if>
+</form>
+</div>
+</section>
+
+<footer style="padding: 40px 24px 32px; border-top: 1px solid #dbe3de">
+<div style="max-width: 1120px; margin: 0 auto 32px; display: flex; flex-wrap: wrap; gap: 48px; font-size: 14px">
+<div style="flex: 1 1 200px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">benefipay</div>
+<div style="display: flex; flex-direction: column"><strong>Soluciones</strong><a href="#payin" style="padding: 12px 0">Cobros QR y CIP</a><a href="#payout" style="padding: 12px 0">Payouts</a></div>
+<div style="display: flex; flex-direction: column"><strong>Ayuda</strong><a href="#como-pagar" style="padding: 12px 0">Cómo pagar</a><a href="#faq" style="padding: 12px 0">Preguntas frecuentes</a></div>
+<div style="display: flex; flex-direction: column"><strong>Empresas</strong><a href="#developers" style="padding: 12px 0">Desarrolladores</a><a href="#contacto" style="padding: 12px 0">Contacto</a></div>
+</div>
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #4c5f58">
+<span>© 2027 Benefipay · Lima, Perú</span>
+<span>[Razón social y RUC] · Términos · Privacidad · Libro de reclamaciones</span>
+</div>
+</footer>
+</div>
+</template>
+<script>
+
+class DCLogic {
+  constructor() { this.props = {}; }
+  setState(patch) { this.state = Object.assign({}, this.state, patch); paint(); }
+}
+
+class Component extends DCLogic {
+  state = { method: 'qr', flow: 'qr', sent: false, interest: 'all', paid: false, filter: 'all', api: 'qr', copied: false, view: 'client', count: 4 };
+  setCanvas = (el) => {
+    if (!el || el === this.canvas) return;
+    this.stopPixels();
+    this.canvas = el;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let last = 0;
+    const loop = (time) => {
+      this.frame = requestAnimationFrame(loop);
+      if (time - last < 120) return;
+      last = time;
+      const box = el.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      this.drawPixels(still.matches ? 0 : time / 1000, !still.matches);
+    };
+    this.drawPixels(0, false);
+    this.frame = requestAnimationFrame(loop);
+  };
+  drawPixels(t, live) {
+    const el = this.canvas;
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    if (!w || !h) return;
+    if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
+    const g = el.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    const size = 12;
+    const wide = w > 820;
+    for (let y = 0; y < h; y += size) {
+      for (let x = 0; x < w; x += size) {
+        const bx = Math.floor(x / 48);
+        const by = Math.floor(y / 48);
+        const wave = Math.sin(bx * 0.55 + t * 0.7) + Math.cos(by * 0.7 - t * 0.5) + Math.sin((bx + by) * 0.35 + t * 0.35);
+        let alpha = wave > 0.9 ? 0.16 : 0.05;
+        if (wide && x < w * 0.45) alpha *= 0.45;
+        const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + (live ? Math.floor(t * 3 + (x + y) % 7) : 0)) * 43758.5453) % 1;
+        if (seed > 0.93) alpha += 0.14;
+        g.fillStyle = 'rgba(184,242,107,' + alpha.toFixed(2) + ')';
+        g.fillRect(x + 1, y + 1, 4, 4);
+        g.fillRect(x + 7, y + 7, 4, 4);
+      }
+    }
+  }
+  stopPixels() {
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = null;
+  }
+  componentWillUnmount() { this.stopPixels(); }
+  sample(id) {
+    const body = id === 'out'
+      ? { monto: 320.00, moneda: 'PEN', cuenta_destino: '[CCI del beneficiario]', referencia: 'PAGO-0001' }
+      : { metodo: id, monto: 150.00, moneda: 'PEN', referencia: 'ORD-0001', webhook: 'https://tuempresa.pe/pagos' };
+    return 'POST /v1/' + (id === 'out' ? 'payouts' : 'payins') + '\n' + JSON.stringify(body, null, 2);
+  }
+  renderVals() {
+    const m = this.state.method;
+    const f = this.state.flow;
+    const flows = {
+      qr: [['Creas la orden', 'Desde tu web, caja o panel, con monto y referencia.'], ['Tu cliente escanea', 'Paga desde su celular sin digitar datos de tarjeta.'], ['Recibes el aviso', 'La orden cambia a pagada y puedes entregar.']],
+      cip: [['Generas el código', 'Se crea un CIP único con monto y vencimiento.'], ['Tu cliente paga', 'En banca móvil, agente o bodega afiliada.'], ['Se concilia solo', 'Te avisamos y la orden queda identificada.']],
+      out: [['Cargas los pagos', 'Uno por API o muchos en un archivo.'], ['Apruebas el lote', 'Revisas montos y destinatarios antes de enviar.'], ['Sigues cada abono', 'Ves cuáles llegaron y cuáles fueron rechazados.']]
+    };
+    const tabs = [['qr', 'Cobrar con QR'], ['cip', 'Cobrar con CIP'], ['out', 'Hacer un payout']].map(([id, label]) => ({
+      label, on: f === id, bg: f === id ? '#0e1f1a' : 'transparent', fg: f === id ? '#ffffff' : '#0e1f1a',
+      pick: () => this.setState({ flow: id })
+    }));
+    return {
+      accent: this.props.accent ?? '#b8f26b',
+      isQr: m === 'qr', isCip: m === 'cip',
+      qrBg: m === 'qr' ? '#0b6b4f' : '#ffffff', qrFg: m === 'qr' ? '#ffffff' : '#0b6b4f',
+      cipBg: m === 'cip' ? '#0b6b4f' : '#ffffff', cipFg: m === 'cip' ? '#ffffff' : '#0b6b4f',
+      pickQr: () => this.setState({ method: 'qr' }),
+      pickCip: () => this.setState({ method: 'cip' }),
+      tabs,
+      isClient: this.state.view === 'client',
+      isMerchant: this.state.view === 'shop',
+      asClient: () => this.setState({ view: 'client' }),
+      asMerchant: () => this.setState({ view: 'shop' }),
+      clientBg: this.state.view === 'client' ? (this.props.accent ?? '#b8f26b') : 'transparent',
+      clientFg: this.state.view === 'client' ? '#0e1f1a' : '#ffffff',
+      merchantBg: this.state.view === 'shop' ? (this.props.accent ?? '#b8f26b') : 'transparent',
+      merchantFg: this.state.view === 'shop' ? '#0e1f1a' : '#ffffff',
+      count: this.state.count,
+      stamps: [0, 1, 2, 3, 4, 5].map((i) => ({
+        fill: i < this.state.count ? (this.props.accent ?? '#b8f26b') : 'transparent',
+        line: i < this.state.count ? (this.props.accent ?? '#b8f26b') : '#7f968d'
+      })),
+      remaining: this.state.count >= 6 ? 'Premio listo' : 'Te faltan ' + (6 - this.state.count),
+      cardTitle: this.state.count >= 6 ? '¡Ganaste un café!' : 'Sigue sumando.',
+      stampLabel: this.state.count >= 6 ? 'Canjear premio' : 'Simular pago con QR',
+      stampCard: () => this.setState({ count: this.state.count >= 6 ? 0 : this.state.count + 1 }),
+      resetCard: () => this.setState({ count: 4, view: 'client' }),
+      clubHint: this.state.view === 'client'
+        ? 'Esta es la tarjeta de Camila. Pasa a «Soy comercio» y simula un pago para sumarle un sello.'
+        : (this.state.count >= 6 ? 'Camila completó su tarjeta. Canjea el premio.' : 'Simula el cobro. El sello se suma solo. Van ' + this.state.count + ' de 6.'),
+      pixels: this.setCanvas,
+      apiTabs: [['qr', 'QR'], ['cip', 'CIP'], ['out', 'Payout']].map(([id, label]) => ({
+        label, on: this.state.api === id,
+        bg: this.state.api === id ? '#ffffff' : 'transparent',
+        fg: this.state.api === id ? '#0e1f1a' : '#ffffff',
+        pick: () => this.setState({ api: id, copied: false })
+      })),
+      code: this.sample(this.state.api),
+      copyLabel: this.state.copied ? 'Copiado' : 'Copiar',
+      copy: () => {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(this.sample(this.state.api)).then(() => this.setState({ copied: true }), () => {});
+      },
+      paid: this.state.paid,
+      unpaid: !this.state.paid,
+      doneBar: this.state.paid ? '#0b6b4f' : '#dbe3de',
+      doneText: this.state.paid ? '#0e1f1a' : '#4c5f58',
+      methodName: m === 'qr' ? 'QR' : 'CIP',
+      pay: () => this.setState({ paid: true }),
+      reset: () => this.setState({ paid: false }),
+      filters: [['all', 'Todos'], ['in', 'Cobros'], ['out', 'Payouts']].map(([id, label]) => ({
+        label, on: this.state.filter === id,
+        bg: this.state.filter === id ? '#0e1f1a' : '#ffffff',
+        fg: this.state.filter === id ? '#ffffff' : '#0e1f1a',
+        pick: () => this.setState({ filter: id })
+      })),
+      rows: [
+        { kind: 'in', type: 'QR', ref: 'ORD-0001', amount: 'S/ 150.00', status: 'Pagado', color: '#0b6b4f' },
+        { kind: 'in', type: 'CIP', ref: 'ORD-0002', amount: 'S/ 320.00', status: 'Pendiente', color: '#7a5200' },
+        { kind: 'out', type: 'Payout', ref: 'LOTE-014', amount: 'S/ 4,800.00', status: 'Por aprobar', color: '#7a5200' },
+        { kind: 'in', type: 'CIP', ref: 'ORD-0003', amount: 'S/ 89.90', status: 'Vencido', color: '#9b2c1f' }
+      ].filter((r) => this.state.filter === 'all' || r.kind === this.state.filter),
+      interest: this.state.interest,
+      setInterest: (e) => this.setState({ interest: e.target.value }),
+      wantQr: () => this.setState({ interest: 'qr' }),
+      wantCip: () => this.setState({ interest: 'cip' }),
+      wantPayout: () => this.setState({ interest: 'out' }),
+      steps: flows[f].map(([title, text], i) => ({ n: i + 1, title, text })),
+      sent: this.state.sent,
+      send: (e) => { e.preventDefault(); this.setState({ sent: true }); }
+    };
+  }
+}
+
+const app = new Component();
+const root = document.getElementById('app');
+const source = document.getElementById('tpl').content;
+const refs = [];
+const get = (scope, path) => path.trim().split('.').reduce((o, k) => (o == null ? o : o[k]), scope);
+const whole = /^\{\{([^}]*)\}\}$/;
+const fill = (text, scope) => text.replace(/\{\{([^}]*)\}\}/g, (_, p) => { const v = get(scope, p); return v == null ? '' : v; });
+function build(node, scope, out) {
+  if (node.nodeType === 3) { out.push({ text: fill(node.data, scope) }); return; }
+  if (node.nodeType !== 1) return;
+  const tag = node.localName;
+  if (tag === 'sc-if') {
+    if (get(scope, node.getAttribute('value').match(whole)[1])) node.childNodes.forEach((c) => build(c, scope, out));
+    return;
+  }
+  if (tag === 'sc-for') {
+    const list = get(scope, node.getAttribute('list').match(whole)[1]) || [];
+    list.forEach((item) => node.childNodes.forEach((c) => build(c, Object.assign({}, scope, { [node.getAttribute('as')]: item }), out)));
+    return;
+  }
+  const v = { tag, ns: node.namespaceURI, attrs: {}, on: {}, ref: null, children: [] };
+  for (const a of node.attributes) {
+    const m = a.value.match(whole);
+    const value = m ? get(scope, m[1]) : fill(a.value, scope);
+    if (a.name.startsWith('on')) v.on[a.name] = value;
+    else if (a.name === 'ref') v.ref = value;
+    else if (a.name === 'required') { if (value) v.attrs.required = ''; }
+    else v.attrs[a.name] = String(value);
+  }
+  node.childNodes.forEach((c) => build(c, scope, v.children));
+  out.push(v);
+}
+function create(v) {
+  return v.tag ? document.createElementNS(v.ns, v.tag) : document.createTextNode('');
+}
+function patch(parent, list) {
+  list.forEach((v, i) => {
+    let el = parent.childNodes[i];
+    const same = el && (v.tag ? el.localName === v.tag : el.nodeType === 3);
+    if (!same) { const fresh = create(v); if (el) parent.replaceChild(fresh, el); else parent.appendChild(fresh); el = fresh; }
+    if (!v.tag) { if (el.data !== v.text) el.data = v.text; return; }
+    for (const [name, value] of Object.entries(v.attrs)) {
+      if (name !== 'value' && el.getAttribute(name) !== value) el.setAttribute(name, value);
+    }
+    for (const [name, fn] of Object.entries(v.on)) el[name] = fn;
+    patch(el, v.children);
+    if ('value' in v.attrs) el.value = v.attrs.value;
+    if (v.ref) refs.push([v.ref, el]);
+  });
+  while (parent.childNodes.length > list.length) parent.removeChild(parent.lastChild);
+}
+function paint() {
+  const scope = app.renderVals();
+  const out = [];
+  source.childNodes.forEach((c) => build(c, scope, out));
+  patch(root, out);
+  refs.splice(0).forEach(([ref, el]) => ref(el));
+}
+paint();
+
+</script>
+</body>
+</html>
